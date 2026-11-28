@@ -1,47 +1,94 @@
-const API_BASE = '/api';
+import { browserApi } from './engine/browserApi';
 
-async function request(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-    ...options,
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+const ENV_API_URL = import.meta.env.VITE_API_URL;
+const IS_LOCALHOST =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+const API_BASE = ENV_API_URL ? `${ENV_API_URL.replace(/\/$/, '')}/api` : '/api';
+const SHOULD_USE_HTTP = Boolean(ENV_API_URL) || IS_LOCALHOST;
+
+async function request(path, fallbackFn, options = {}) {
+  if (!SHOULD_USE_HTTP) {
+    return fallbackFn();
   }
-  return data;
+
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      headers: { 'Content-Type': 'application/json', ...options.headers },
+      ...options,
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return fallbackFn();
+    }
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data;
+  } catch (err) {
+    if (!ENV_API_URL) {
+      return fallbackFn();
+    }
+    throw err;
+  }
 }
 
 export const api = {
-  getOverview: () => request('/overview'),
-  getEmployees: () => request('/employees'),
-  getWorkItems: () => request('/work-items'),
-  getDependencies: () => request('/dependencies'),
-  getRules: () => request('/rules'),
-  getDecisions: () => request('/decisions'),
-  getDecisionDetail: (id) => request(`/decisions/${id}`),
+  getOverview: () => request('/overview', () => browserApi.getOverview()),
+  getEmployees: () => request('/employees', () => browserApi.getEmployees()),
+  getWorkItems: () => request('/work-items', () => browserApi.getWorkItems()),
+  getDependencies: () => request('/dependencies', () => browserApi.getDependencies()),
+  getRules: () => request('/rules', () => browserApi.getRules()),
+  getDecisions: () => request('/decisions', () => browserApi.getDecisions()),
+  getDecisionDetail: (id) =>
+    request(`/decisions/${id}`, () => browserApi.getDecisionDetail(id)),
   previewDecision: (payload) =>
-    request('/decisions/preview', { method: 'POST', body: JSON.stringify(payload) }),
+    request('/decisions/preview', () => browserApi.previewDecision(payload), {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   createDecision: (payload) =>
-    request('/decisions', { method: 'POST', body: JSON.stringify(payload) }),
+    request('/decisions', () => browserApi.createDecision(payload), {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   approveDecision: (id) =>
-    request(`/decisions/${id}/approve`, { method: 'POST' }),
+    request(`/decisions/${id}/approve`, () => browserApi.approveDecision(id), {
+      method: 'POST',
+    }),
   reverseDecision: (id, body = {}) =>
-    request(`/decisions/${id}/reverse`, { method: 'POST', body: JSON.stringify(body) }),
+    request(`/decisions/${id}/reverse`, () => browserApi.reverseDecision(id, body), {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   getActions: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
-    return request(`/actions${qs ? `?${qs}` : ''}`);
+    return request(`/actions${qs ? `?${qs}` : ''}`, () => browserApi.getActions(params));
   },
   updateAction: (id, body) =>
-    request(`/actions/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    request(`/actions/${id}`, () => browserApi.updateAction(id, body), {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
   getNotifications: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
-    return request(`/notifications${qs ? `?${qs}` : ''}`);
+    return request(`/notifications${qs ? `?${qs}` : ''}`, () =>
+      browserApi.getNotifications(params)
+    );
   },
   ackNotification: (id) =>
-    request(`/notifications/${id}/ack`, { method: 'PATCH' }),
+    request(`/notifications/${id}/ack`, () => browserApi.ackNotification(id), {
+      method: 'PATCH',
+    }),
   evaluateJury: (payload) =>
-    request('/jury/evaluate', { method: 'POST', body: JSON.stringify(payload) }),
+    request('/jury/evaluate', () => browserApi.evaluateJury(payload), {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   resetBaseline: () =>
-    request('/reset', { method: 'POST' }),
+    request('/reset', () => browserApi.resetBaseline(), {
+      method: 'POST',
+    }),
 };
