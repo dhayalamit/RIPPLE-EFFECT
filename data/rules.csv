@@ -1,0 +1,6 @@
+rule,description
+R1,Only approved decisions trigger actions.
+R2,Follow prerequisite to dependent transitively; include root.
+R3,Notify distinct owners of open affected work; traverse closed work but do not notify its owner for that item.
+R4,Confidential decisions are redacted for Internal clearance; provide safe action context.
+R5,Reversals withdraw/review actions of referenced decision using same affected scope.

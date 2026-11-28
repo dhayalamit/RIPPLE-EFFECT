@@ -1,0 +1,121 @@
+work_id,program_id,deliverable,owner_id,team,status,due_date,visibility
+W001,P001,Scope,E003,Product,Open,2026-09-08,Internal
+W002,P001,Build,E006,Engineering,Open,2026-09-09,Internal
+W003,P001,QA,E006,Engineering,Open,2026-09-10,Internal
+W004,P001,Launch assets,E012,Marketing,Open,2026-09-11,Internal
+W005,P001,Sales enablement,E014,Sales,Open,2026-09-12,Internal
+W006,P001,Support training,E017,Support,Open,2026-09-13,Internal
+W007,P001,Budget,E020,Finance,Open,2026-09-14,Confidential
+W008,P001,Contract,E024,Legal,Open,2026-09-15,Confidential
+W009,P001,Delivery,E026,Operations,Open,2026-09-16,Internal
+W010,P001,Security review,E029,Security,Open,2026-09-17,Confidential
+W011,P002,Scope,E002,Product,Open,2026-09-11,Internal
+W012,P002,Build,E006,Engineering,Open,2026-09-12,Internal
+W013,P002,QA,E005,Engineering,Open,2026-09-13,Internal
+W014,P002,Launch assets,E012,Marketing,Open,2026-09-14,Internal
+W015,P002,Sales enablement,E015,Sales,Open,2026-09-15,Internal
+W016,P002,Support training,E017,Support,Open,2026-09-16,Internal
+W017,P002,Budget,E021,Finance,Open,2026-09-17,Confidential
+W018,P002,Contract,E023,Legal,Open,2026-09-18,Confidential
+W019,P002,Delivery,E027,Operations,Open,2026-09-19,Internal
+W020,P002,Security review,E030,Security,Open,2026-09-20,Confidential
+W021,P003,Scope,E003,Product,Open,2026-09-14,Internal
+W022,P003,Build,E005,Engineering,Open,2026-09-15,Internal
+W023,P003,QA,E005,Engineering,Open,2026-09-16,Internal
+W024,P003,Launch assets,E012,Marketing,Open,2026-09-17,Internal
+W025,P003,Sales enablement,E015,Sales,Open,2026-09-18,Internal
+W026,P003,Support training,E018,Support,Open,2026-09-19,Internal
+W027,P003,Budget,E020,Finance,Open,2026-09-20,Confidential
+W028,P003,Contract,E024,Legal,Open,2026-09-21,Confidential
+W029,P003,Delivery,E026,Operations,Open,2026-09-22,Internal
+W030,P003,Security review,E030,Security,Open,2026-09-23,Confidential
+W031,P004,Scope,E003,Product,Open,2026-09-17,Internal
+W032,P004,Build,E006,Engineering,Open,2026-09-18,Internal
+W033,P004,QA,E005,Engineering,Open,2026-09-19,Internal
+W034,P004,Launch assets,E012,Marketing,Open,2026-09-20,Internal
+W035,P004,Sales enablement,E015,Sales,Open,2026-09-21,Internal
+W036,P004,Support training,E017,Support,Open,2026-09-22,Internal
+W037,P004,Budget,E021,Finance,Open,2026-09-23,Confidential
+W038,P004,Contract,E023,Legal,Open,2026-09-24,Confidential
+W039,P004,Delivery,E026,Operations,Open,2026-09-25,Internal
+W040,P004,Security review,E030,Security,Closed,2026-09-26,Confidential
+W041,P005,Scope,E003,Product,Open,2026-09-20,Internal
+W042,P005,Build,E006,Engineering,Open,2026-09-21,Internal
+W043,P005,QA,E005,Engineering,Open,2026-09-22,Internal
+W044,P005,Launch assets,E011,Marketing,Open,2026-09-23,Internal
+W045,P005,Sales enablement,E014,Sales,Open,2026-09-24,Internal
+W046,P005,Support training,E018,Support,Open,2026-09-25,Internal
+W047,P005,Budget,E021,Finance,Open,2026-09-26,Confidential
+W048,P005,Contract,E023,Legal,Open,2026-09-27,Confidential
+W049,P005,Delivery,E027,Operations,Closed,2026-09-28,Internal
+W050,P005,Security review,E029,Security,Open,2026-09-29,Confidential
+W051,P006,Scope,E002,Product,Open,2026-09-23,Internal
+W052,P006,Build,E006,Engineering,Open,2026-09-24,Internal
+W053,P006,QA,E006,Engineering,Open,2026-09-25,Internal
+W054,P006,Launch assets,E012,Marketing,Open,2026-09-26,Internal
+W055,P006,Sales enablement,E014,Sales,Open,2026-09-27,Internal
+W056,P006,Support training,E017,Support,Open,2026-09-28,Internal
+W057,P006,Budget,E021,Finance,Open,2026-09-29,Confidential
+W058,P006,Contract,E023,Legal,Closed,2026-09-30,Confidential
+W059,P006,Delivery,E027,Operations,Open,2026-10-01,Internal
+W060,P006,Security review,E029,Security,Open,2026-10-02,Confidential
+W061,P007,Scope,E003,Product,Open,2026-09-26,Internal
+W062,P007,Build,E006,Engineering,Open,2026-09-27,Internal
+W063,P007,QA,E005,Engineering,Open,2026-09-28,Internal
+W064,P007,Launch assets,E011,Marketing,Open,2026-09-29,Internal
+W065,P007,Sales enablement,E015,Sales,Open,2026-09-30,Internal
+W066,P007,Support training,E017,Support,Open,2026-10-01,Internal
+W067,P007,Budget,E021,Finance,Closed,2026-10-02,Confidential
+W068,P007,Contract,E024,Legal,Open,2026-10-03,Confidential
+W069,P007,Delivery,E026,Operations,Open,2026-10-04,Internal
+W070,P007,Security review,E029,Security,Open,2026-10-05,Confidential
+W071,P008,Scope,E002,Product,Open,2026-09-29,Internal
+W072,P008,Build,E005,Engineering,Open,2026-09-30,Internal
+W073,P008,QA,E006,Engineering,Open,2026-10-01,Internal
+W074,P008,Launch assets,E012,Marketing,Open,2026-10-02,Internal
+W075,P008,Sales enablement,E015,Sales,Open,2026-10-03,Internal
+W076,P008,Support training,E017,Support,Closed,2026-10-04,Internal
+W077,P008,Budget,E020,Finance,Open,2026-10-05,Confidential
+W078,P008,Contract,E023,Legal,Open,2026-10-06,Confidential
+W079,P008,Delivery,E027,Operations,Open,2026-10-07,Internal
+W080,P008,Security review,E030,Security,Open,2026-10-08,Confidential
+W081,P009,Scope,E002,Product,Open,2026-10-02,Internal
+W082,P009,Build,E005,Engineering,Open,2026-10-03,Internal
+W083,P009,QA,E006,Engineering,Open,2026-10-04,Internal
+W084,P009,Launch assets,E012,Marketing,Open,2026-10-05,Internal
+W085,P009,Sales enablement,E014,Sales,Closed,2026-10-06,Internal
+W086,P009,Support training,E018,Support,Open,2026-10-07,Internal
+W087,P009,Budget,E021,Finance,Open,2026-10-08,Confidential
+W088,P009,Contract,E024,Legal,Open,2026-10-09,Confidential
+W089,P009,Delivery,E026,Operations,Open,2026-10-10,Internal
+W090,P009,Security review,E029,Security,Open,2026-10-11,Confidential
+W091,P010,Scope,E002,Product,Open,2026-10-05,Internal
+W092,P010,Build,E005,Engineering,Open,2026-10-06,Internal
+W093,P010,QA,E006,Engineering,Open,2026-10-07,Internal
+W094,P010,Launch assets,E011,Marketing,Closed,2026-10-08,Internal
+W095,P010,Sales enablement,E015,Sales,Open,2026-10-09,Internal
+W096,P010,Support training,E018,Support,Open,2026-10-10,Internal
+W097,P010,Budget,E020,Finance,Open,2026-10-11,Confidential
+W098,P010,Contract,E023,Legal,Open,2026-10-12,Confidential
+W099,P010,Delivery,E027,Operations,Open,2026-10-13,Internal
+W100,P010,Security review,E030,Security,Open,2026-10-14,Confidential
+W101,P011,Scope,E002,Product,Open,2026-10-08,Internal
+W102,P011,Build,E005,Engineering,Open,2026-10-09,Internal
+W103,P011,QA,E005,Engineering,Closed,2026-10-10,Internal
+W104,P011,Launch assets,E012,Marketing,Open,2026-10-11,Internal
+W105,P011,Sales enablement,E014,Sales,Open,2026-10-12,Internal
+W106,P011,Support training,E018,Support,Open,2026-10-13,Internal
+W107,P011,Budget,E021,Finance,Open,2026-10-14,Confidential
+W108,P011,Contract,E024,Legal,Open,2026-10-15,Confidential
+W109,P011,Delivery,E027,Operations,Open,2026-10-16,Internal
+W110,P011,Security review,E029,Security,Open,2026-10-17,Confidential
+W111,P012,Scope,E003,Product,Open,2026-10-11,Internal
+W112,P012,Build,E005,Engineering,Closed,2026-10-12,Internal
+W113,P012,QA,E005,Engineering,Open,2026-10-13,Internal
+W114,P012,Launch assets,E011,Marketing,Open,2026-10-14,Internal
+W115,P012,Sales enablement,E014,Sales,Open,2026-10-15,Internal
+W116,P012,Support training,E018,Support,Open,2026-10-16,Internal
+W117,P012,Budget,E021,Finance,Open,2026-10-17,Confidential
+W118,P012,Contract,E023,Legal,Open,2026-10-18,Confidential
+W119,P012,Delivery,E027,Operations,Open,2026-10-19,Internal
+W120,P012,Security review,E029,Security,Open,2026-10-20,Confidential

@@ -1,0 +1,61 @@
+decision_id,timestamp,program_id,root_work_id,decider_id,decision_type,status,visibility,reverses_id,decision_text
+B001,2026-09-20 10:00:00,P001,W002,E006,Budget revision,Approved,Internal,,Budget revision: Build for program 01; apply revised operational instruction.
+B002,2026-09-20 11:00:00,P002,W011,E002,Budget revision,Approved,Internal,,Budget revision: Scope for program 02; reassess allocated resources.
+B003,2026-09-21 09:00:00,P003,W030,E030,Budget revision,Approved,Confidential,,Budget revision: Security review for program 03; apply revised operational instruction.
+B004,2026-09-21 10:00:00,P004,W031,E003,Budget revision,Approved,Internal,,Budget revision: Scope for program 04; move milestone by 5 working days.
+B005,2026-09-21 11:00:00,P005,W044,E011,Reschedule,Approved,Internal,,Reschedule: Launch assets for program 05; apply revised operational instruction.
+B006,2026-09-22 09:00:00,P006,W051,E002,Cancel,Approved,Internal,,Cancel: Scope for program 06; revise agreed deliverable and review obligations.
+B007,2026-09-22 10:00:00,P007,W068,E024,Suspend,Approved,Confidential,,Suspend: Contract for program 07; apply revised operational instruction.
+B008,2026-09-22 11:00:00,P008,W080,E030,Suspend,Approved,Confidential,,Suspend: Security review for program 08; move milestone by 5 working days.
+B009,2026-09-23 09:00:00,P009,W081,E002,Reschedule,Draft,Internal,,Reschedule: Scope for program 09; apply revised operational instruction.
+B010,2026-09-23 10:00:00,P008,W080,E030,Reverse,Approved,Confidential,B008,Reverse: Security review for program 08; reverse B008 and withdraw prior instructions.
+B011,2026-09-23 11:00:00,P011,W110,E029,Suspend,Approved,Confidential,,Suspend: Security review for program 11; reassess allocated resources.
+B012,2026-09-24 09:00:00,P012,W111,E003,Suspend,Approved,Internal,,Suspend: Scope for program 12; apply revised operational instruction.
+B013,2026-09-24 10:00:00,P001,W002,E006,Budget revision,Approved,Internal,,Budget revision: Build for program 01; move milestone by 5 working days.
+B014,2026-09-24 11:00:00,P002,W014,E012,Budget revision,Approved,Internal,,Budget revision: Launch assets for program 02; move milestone by 5 working days.
+B015,2026-09-25 09:00:00,P003,W028,E024,Scope change,Approved,Confidential,,Scope change: Contract for program 03; revise agreed deliverable and review obligations.
+B016,2026-09-25 10:00:00,P004,W034,E012,Budget revision,Approved,Internal,,Budget revision: Launch assets for program 04; revise agreed deliverable and review obligations.
+B017,2026-09-25 11:00:00,P005,W041,E003,Reschedule,Approved,Internal,,Reschedule: Scope for program 05; apply revised operational instruction.
+B018,2026-09-26 09:00:00,P006,W060,E029,Budget revision,Draft,Confidential,,Budget revision: Security review for program 06; move milestone by 5 working days.
+B019,2026-09-26 10:00:00,P007,W068,E024,Suspend,Approved,Confidential,,Suspend: Contract for program 07; apply revised operational instruction.
+B020,2026-09-26 11:00:00,P007,W068,E024,Reverse,Approved,Confidential,B019,Reverse: Contract for program 07; reverse B019 and withdraw prior instructions.
+B021,2026-09-27 09:00:00,P009,W088,E024,Reschedule,Approved,Confidential,,Reschedule: Contract for program 09; move milestone by 5 working days.
+B022,2026-09-27 10:00:00,P010,W092,E005,Budget revision,Approved,Internal,,Budget revision: Build for program 10; move milestone by 5 working days.
+B023,2026-09-27 11:00:00,P011,W102,E005,Budget revision,Approved,Internal,,Budget revision: Build for program 11; move milestone by 5 working days.
+B024,2026-09-28 09:00:00,P012,W117,E021,Cancel,Approved,Confidential,,Cancel: Budget for program 12; reassess allocated resources.
+B025,2026-09-28 10:00:00,P001,W008,E024,Reschedule,Approved,Confidential,,Reschedule: Contract for program 01; apply revised operational instruction.
+B026,2026-09-28 11:00:00,P002,W020,E030,Scope change,Approved,Confidential,,Scope change: Security review for program 02; apply revised operational instruction.
+B027,2026-09-29 09:00:00,P003,W024,E012,Suspend,Draft,Internal,,Suspend: Launch assets for program 03; move milestone by 5 working days.
+B028,2026-09-29 10:00:00,P004,W040,E030,Cancel,Approved,Confidential,,Cancel: Security review for program 04; apply revised operational instruction.
+B029,2026-09-29 11:00:00,P005,W048,E023,Cancel,Approved,Confidential,,Cancel: Contract for program 05; revise agreed deliverable and review obligations.
+B030,2026-09-30 09:00:00,P005,W048,E023,Reverse,Approved,Confidential,B029,Reverse: Contract for program 05; reverse B029 and withdraw prior instructions.
+B031,2026-09-30 10:00:00,P007,W067,E021,Suspend,Approved,Confidential,,Suspend: Budget for program 07; reassess allocated resources.
+B032,2026-09-30 11:00:00,P008,W077,E020,Scope change,Approved,Confidential,,Scope change: Budget for program 08; revise agreed deliverable and review obligations.
+B033,2026-10-01 09:00:00,P009,W082,E005,Scope change,Approved,Internal,,Scope change: Build for program 09; revise agreed deliverable and review obligations.
+B034,2026-10-01 10:00:00,P010,W100,E030,Budget revision,Approved,Confidential,,Budget revision: Security review for program 10; move milestone by 5 working days.
+B035,2026-10-01 11:00:00,P011,W102,E005,Budget revision,Approved,Internal,,Budget revision: Build for program 11; apply revised operational instruction.
+B036,2026-10-02 09:00:00,P012,W118,E023,Reschedule,Draft,Confidential,,Reschedule: Contract for program 12; reassess allocated resources.
+B037,2026-10-02 10:00:00,P001,W002,E006,Reschedule,Approved,Internal,,Reschedule: Build for program 01; revise agreed deliverable and review obligations.
+B038,2026-10-02 11:00:00,P002,W014,E012,Suspend,Approved,Internal,,Suspend: Launch assets for program 02; apply revised operational instruction.
+B039,2026-10-03 09:00:00,P003,W027,E020,Reschedule,Approved,Confidential,,Reschedule: Budget for program 03; apply revised operational instruction.
+B040,2026-10-03 10:00:00,P003,W027,E020,Reverse,Approved,Confidential,B039,Reverse: Budget for program 03; reverse B039 and withdraw prior instructions.
+B041,2026-10-03 11:00:00,P005,W048,E023,Budget revision,Approved,Confidential,,Budget revision: Contract for program 05; move milestone by 5 working days.
+B042,2026-10-04 09:00:00,P006,W054,E012,Reschedule,Approved,Internal,,Reschedule: Launch assets for program 06; apply revised operational instruction.
+B043,2026-10-04 10:00:00,P007,W062,E006,Cancel,Approved,Internal,,Cancel: Build for program 07; apply revised operational instruction.
+B044,2026-10-04 11:00:00,P008,W074,E012,Suspend,Approved,Internal,,Suspend: Launch assets for program 08; revise agreed deliverable and review obligations.
+B045,2026-10-05 09:00:00,P009,W088,E024,Suspend,Draft,Confidential,,Suspend: Contract for program 09; revise agreed deliverable and review obligations.
+B046,2026-10-05 10:00:00,P010,W091,E002,Suspend,Approved,Internal,,Suspend: Scope for program 10; reassess allocated resources.
+B047,2026-10-05 11:00:00,P011,W102,E005,Budget revision,Approved,Internal,,Budget revision: Build for program 11; revise agreed deliverable and review obligations.
+B048,2026-10-06 09:00:00,P012,W118,E023,Budget revision,Approved,Confidential,,Budget revision: Contract for program 12; revise agreed deliverable and review obligations.
+B049,2026-10-06 10:00:00,P001,W001,E003,Reschedule,Approved,Internal,,Reschedule: Scope for program 01; move milestone by 5 working days.
+B050,2026-10-06 11:00:00,P001,W001,E003,Reverse,Approved,Internal,B049,Reverse: Scope for program 01; reverse B049 and withdraw prior instructions.
+B051,2026-10-07 09:00:00,P003,W022,E005,Cancel,Approved,Internal,,Cancel: Build for program 03; apply revised operational instruction.
+B052,2026-10-07 10:00:00,P004,W032,E006,Scope change,Approved,Internal,,Scope change: Build for program 04; revise agreed deliverable and review obligations.
+B053,2026-10-07 11:00:00,P005,W047,E021,Scope change,Approved,Confidential,,Scope change: Budget for program 05; move milestone by 5 working days.
+B054,2026-10-08 09:00:00,P006,W054,E012,Reschedule,Draft,Internal,,Reschedule: Launch assets for program 06; reassess allocated resources.
+B055,2026-10-08 10:00:00,P007,W068,E024,Scope change,Approved,Confidential,,Scope change: Contract for program 07; apply revised operational instruction.
+B056,2026-10-08 11:00:00,P008,W074,E012,Scope change,Approved,Internal,,Scope change: Launch assets for program 08; reassess allocated resources.
+B057,2026-10-09 09:00:00,P009,W081,E002,Suspend,Approved,Internal,,Suspend: Scope for program 09; apply revised operational instruction.
+B058,2026-10-09 10:00:00,P010,W092,E005,Budget revision,Approved,Internal,,Budget revision: Build for program 10; apply revised operational instruction.
+B059,2026-10-09 11:00:00,P011,W107,E021,Budget revision,Approved,Confidential,,Budget revision: Budget for program 11; reassess allocated resources.
+B060,2026-10-10 09:00:00,P011,W107,E021,Reverse,Approved,Confidential,B059,Reverse: Budget for program 11; reverse B059 and withdraw prior instructions.

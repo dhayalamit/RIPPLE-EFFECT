@@ -1,0 +1,15 @@
+{
+  "name": "ripple-effect-server",
+  "version": "1.0.0",
+  "description": "INNOVEDAM 2026 PS-02 The Ripple Effect - Decision Intelligence & Impact Engine API",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node tests/impactEngine.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
