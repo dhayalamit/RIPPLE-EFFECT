@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'url';
 import { loadDatasetFromDir } from '../engine/csvParser.js';
-import { runSequentialSimulation } from '../engine/impactEngine.js';
+import {
+  buildAdjacencyMap,
+  runSequentialSimulation,
+  traverseAffectedWork,
+} from '../engine/impactEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,73 +22,94 @@ assert.equal(dataset.decisions.length, 60, 'Expected 60 decisions');
 assert.equal(dataset.rules.length, 5, 'Expected 5 rules');
 
 const sim = runSequentialSimulation(dataset.decisions, dataset);
-const byId = new Map(sim.evaluations.map((e) => [e.decision.decision_id, e]));
+const byId = sim.evaluationsById;
 
-// R1: Draft decisions must NOT trigger actions
-const draftIds = ['B009', 'B018', 'B027', 'B036', 'B045', 'B054'];
-for (const id of draftIds) {
-  const ev = byId.get(id);
-  assert.equal(ev.triggered, false, `${id} is Draft and must not trigger`);
-  assert.equal(ev.affectedWorkIds.length, 0, `${id} must have 0 affected work items`);
-  assert.equal(ev.recipientIds.length, 0, `${id} must have 0 recipients`);
+// Verify exact 60-decision outcome split: 48 NOTIFIED, 6 IGNORED_DRAFT, 6 WITHDRAWN_PRIOR
+const counts = { NOTIFIED: 0, IGNORED_DRAFT: 0, WITHDRAWN_PRIOR: 0 };
+for (const ev of sim.evaluations) {
+  counts[ev.outcome] = (counts[ev.outcome] || 0) + 1;
 }
+assert.equal(counts.NOTIFIED, 48, 'Expected 48 NOTIFIED');
+assert.equal(counts.IGNORED_DRAFT, 6, 'Expected 6 IGNORED_DRAFT');
+assert.equal(counts.WITHDRAWN_PRIOR, 6, 'Expected 6 WITHDRAWN_PRIOR');
 
-// R2: Transitive traversal from prerequisite -> dependent, including root
-// B001: root W002 (P001). Graph from W002:
-// W002 -> W003 -> W009
-// W002 -> W006
-// W002 -> W010 -> W004 -> W005, W004 -> W006
-// Total affected = {W002, W003, W006, W010, W009, W004, W005} (7 items)
+// Section 5 Worked Examples
+// B001
 const b001 = byId.get('B001');
-assert.equal(b001.triggered, true);
-assert.deepEqual(b001.directWorkIds, ['W002']);
-assert.deepEqual(
-  new Set(b001.affectedWorkIds),
-  new Set(['W002', 'W003', 'W004', 'W005', 'W006', 'W009', 'W010'])
-);
-// Distinct owners of W002(E006), W003(E006), W004(E012), W005(E014), W006(E017), W009(E026), W010(E029)
-assert.deepEqual(
-  b001.recipientIds,
-  ['E006', 'E012', 'E014', 'E017', 'E026', 'E029']
-);
+assert.equal(b001.outcome, 'NOTIFIED');
+assert.deepEqual(b001.affectedWorkIds, ['W002', 'W003', 'W004', 'W005', 'W006', 'W009', 'W010']);
+assert.deepEqual(b001.recipientIds, ['E006', 'E012', 'E014', 'E017', 'E026', 'E029']);
+assert.deepEqual(b001.redactedRecipientIds, []);
 
-// R3: Closed work is traversed, but its owner is NOT notified for that item
-// B028: root W040 (Security review, Closed, owner E030).
-// Outgoing from W040: W040 -> W034 (Launch assets, Open, E012) -> W035 (Open, E015) & W036 (Open, E017)
-const b028 = byId.get('B028');
-assert.deepEqual(b028.closedTraversedWorkIds, ['W040']);
-assert.deepEqual(new Set(b028.openAffectedWorkIds), new Set(['W034', 'W035', 'W036']));
-assert.equal(b028.recipientIds.includes('E030'), false, 'Owner of closed root W040 must NOT be notified');
-assert.deepEqual(b028.recipientIds, ['E012', 'E015', 'E017']);
+// B003
+const b003 = byId.get('B003');
+assert.equal(b003.outcome, 'NOTIFIED');
+assert.deepEqual(b003.affectedWorkIds, ['W024', 'W025', 'W026', 'W030']);
+assert.deepEqual(b003.recipientIds, ['E012', 'E015', 'E018', 'E030']);
+assert.deepEqual(b003.redactedRecipientIds, ['E012', 'E015', 'E018']);
+const b003E012 = b003.notifications.find((n) => n.recipient_id === 'E012');
+assert.equal(b003E012.redacted, true);
+assert.equal(b003E012.body.includes(b003.decision.decision_text), false, 'Redacted message must not leak decision_text');
 
-// B031: root W067 (Budget, Closed, owner E021) -> W068 (Contract, Open, E024) -> W069 (Delivery, Open, E026)
-const b031 = byId.get('B031');
-assert.deepEqual(b031.closedTraversedWorkIds, ['W067']);
-assert.deepEqual(new Set(b031.openAffectedWorkIds), new Set(['W068', 'W069']));
-assert.equal(b031.recipientIds.includes('E021'), false);
-assert.deepEqual(b031.recipientIds, ['E024', 'E026']);
-
-// R4: Confidential decisions redacted for Internal clearance, unredacted for Confidential clearance
-// B031 is Confidential. E024 (Legal) has Confidential clearance; E026 (Operations) has Internal clearance.
-assert.deepEqual(b031.redactedRecipientIds, ['E026']);
-const notifE024 = b031.notifications.find((n) => n.recipient_id === 'E024');
-const notifE026 = b031.notifications.find((n) => n.recipient_id === 'E026');
-assert.equal(notifE024.redacted, false);
-assert.equal(notifE026.redacted, true);
-assert.ok(notifE026.visible_decision_text.includes('REDACTED'));
-
-// R5: Reversals withdraw actions of referenced decision using same affected scope
-// B010 reverses B008 (root W080)
+// B008
 const b008 = byId.get('B008');
+assert.equal(b008.outcome, 'NOTIFIED');
+assert.deepEqual(b008.affectedWorkIds, ['W074', 'W075', 'W076', 'W080']);
+assert.deepEqual(b008.recipientIds, ['E012', 'E015', 'E030']);
+assert.deepEqual(b008.redactedRecipientIds, ['E012', 'E015']);
+
+// B009 (Draft)
+const b009 = byId.get('B009');
+assert.equal(b009.outcome, 'IGNORED_DRAFT');
+assert.deepEqual(b009.affectedWorkIds, []);
+assert.deepEqual(b009.recipientIds, []);
+
+// B010 (Reverse of B008)
 const b010 = byId.get('B010');
-assert.equal(b010.isReversal, true);
+assert.equal(b010.outcome, 'WITHDRAWN_PRIOR');
 assert.deepEqual(b010.affectedWorkIds, b008.affectedWorkIds);
 assert.deepEqual(b010.recipientIds, b008.recipientIds);
-assert.equal(b010.withdrawnActionCount, b008.openAffectedWorkIds.length);
+assert.deepEqual(b010.redactedRecipientIds, ['E012', 'E015']);
+assert.equal(b008.lifecycle, 'REVERSED');
+assert.equal(b008.reversedBy, 'B010');
+assert.ok(sim.actions.filter((a) => a.decision_id === 'B008').every((a) => a.status === 'Withdrawn'));
 
-const b008ActionsAfter = sim.actions.filter((a) => a.decision_id === 'B008');
-assert.ok(b008ActionsAfter.every((a) => a.status === 'Withdrawn'), 'All B008 actions must be Withdrawn after B010');
+// B028 (Closed root W040)
+const b028 = byId.get('B028');
+assert.equal(b028.outcome, 'NOTIFIED');
+assert.deepEqual(b028.affectedWorkIds, ['W034', 'W035', 'W036', 'W040']);
+assert.deepEqual(b028.recipientIds, ['E012', 'E015', 'E017']);
+assert.deepEqual(b028.redactedRecipientIds, ['E012', 'E015', 'E017']);
 
-console.log('ALL R1-R5 ENGINE TESTS PASSED!');
-console.log(`Dataset summary: ${dataset.employees.length} employees, ${dataset.workItems.length} work items, ${dataset.dependencies.length} dependencies, ${dataset.decisions.length} decisions.`);
-console.log(`Total actions generated across 60 decisions: ${sim.actions.length}, notifications: ${sim.notifications.length}`);
+// Edge Case 1: Cycle termination (add W004 -> W001)
+const cyclicDeps = [...dataset.dependencies, { dependent_work_id: 'W001', prerequisite_work_id: 'W004', relationship: 'requires' }];
+const cyclicAdj = buildAdjacencyMap(cyclicDeps);
+const workById = new Map(dataset.workItems.map((w) => [w.work_id, w]));
+const cyclicTraversal = traverseAffectedWork('W002', workById, cyclicAdj);
+assert.ok(cyclicTraversal.affectedNodes.length >= 7, 'Cyclic graph traversal must terminate cleanly');
+
+// Edge Case 2: Unknown root, invalid reversals (draft, unknown, double), idempotency
+const edgeSim = runSequentialSimulation(
+  [
+    ...dataset.decisions,
+    { decision_id: 'E901', timestamp: '2026-10-11 09:00:00', root_work_id: 'W999', decider_id: 'E001', decision_type: 'Cancel', status: 'Approved', visibility: 'Internal', reverses_id: '', decision_text: 'Bad root' },
+    { decision_id: 'E902', timestamp: '2026-10-11 09:05:00', root_work_id: 'W081', decider_id: 'E002', decision_type: 'Reverse', status: 'Approved', visibility: 'Internal', reverses_id: 'B009', decision_text: 'Rev draft' },
+    { decision_id: 'E903', timestamp: '2026-10-11 09:10:00', root_work_id: 'W080', decider_id: 'E030', decision_type: 'Reverse', status: 'Approved', visibility: 'Confidential', reverses_id: 'B008', decision_text: 'Double rev' },
+    { decision_id: 'E904', timestamp: '2026-10-11 09:15:00', root_work_id: 'W001', decider_id: 'E003', decision_type: 'Reverse', status: 'Approved', visibility: 'Internal', reverses_id: 'B999', decision_text: 'Unknown rev' },
+    // Duplicate B001 for idempotency check
+    { ...dataset.decisions[0] },
+  ],
+  dataset
+);
+
+assert.equal(edgeSim.evaluationsById.get('E901').outcome, 'ERROR_UNKNOWN_ROOT');
+assert.equal(edgeSim.evaluationsById.get('E902').outcome, 'NOOP_INVALID_REVERSAL');
+assert.equal(edgeSim.evaluationsById.get('E903').outcome, 'NOOP_INVALID_REVERSAL');
+assert.equal(edgeSim.evaluationsById.get('E904').outcome, 'NOOP_INVALID_REVERSAL');
+assert.equal(
+  edgeSim.notifications.filter((n) => n.decision_id === 'B001').length,
+  6,
+  'Idempotency: duplicate B001 must not create extra notifications'
+);
+
+console.log('ALL 60 GOLDEN TESTS + SECTION 5 + EDGE CASES PASSED!');

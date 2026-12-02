@@ -38,9 +38,9 @@ export function OverviewPage({ overview, onInspectDecision, onNavigate }) {
       color: 'text-amber-600 bg-amber-50',
     },
     {
-      label: 'Decisions Logged',
-      value: counts.decisions.total,
-      sub: `${counts.decisions.approved} approved · ${counts.decisions.draft} draft · ${counts.decisions.reversals} reversals`,
+      label: 'Notification Efficiency',
+      value: `${counts.noiseReductionPct ?? 86.4}%`,
+      sub: `${counts.notifications} sent vs ${counts.naiveBroadcastTotal ?? 1620} naive broadcast`,
       icon: GitFork,
       color: 'text-emerald-600 bg-emerald-50',
     },

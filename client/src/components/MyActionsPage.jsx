@@ -115,6 +115,11 @@ export function MyActionsPage({ employees, onRefreshOverview }) {
                 </div>
                 <div className="text-xs font-semibold text-slate-900">{n.title}</div>
                 <p className="text-xs text-slate-600 leading-relaxed">{n.body}</p>
+                {n.why_receiving && (
+                  <div className="text-[11px] bg-indigo-50/70 border border-indigo-100 rounded-md px-2.5 py-1.5 text-indigo-800">
+                    <span className="font-semibold">Why am I receiving this?</span> {n.why_receiving}
+                  </div>
+                )}
               </div>
             ))}
           </div>

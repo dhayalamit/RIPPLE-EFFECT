@@ -4,7 +4,6 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadDatasetFromDir, parseCSV } from './engine/csvParser.js';
 import {
-  buildAdjacencyMap,
   evaluateDecision,
   runSequentialSimulation,
 } from './engine/impactEngine.js';
@@ -25,9 +24,10 @@ function initializeState() {
   state = {
     baseDataset,
     decisions: [...baseDataset.decisions],
-    evaluations: new Map(sim.evaluations.map((e) => [e.decision.decision_id, e])),
+    evaluations: sim.evaluationsById,
     actions: sim.actions,
     notifications: sim.notifications,
+    auditLog: sim.auditLog,
     employeesById: sim.employeesById,
     workItemsById: sim.workItemsById,
     adjacencyMap: sim.adjacencyMap,
@@ -46,6 +46,9 @@ function getNowIST() {
 function summarizeEvaluation(ev) {
   return {
     decision: ev.decision,
+    outcome: ev.outcome,
+    lifecycle: ev.lifecycle,
+    reversedBy: ev.reversedBy,
     triggered: ev.triggered,
     isReversal: ev.isReversal,
     reason: ev.reason,
@@ -71,7 +74,6 @@ function summarizeEvaluation(ev) {
   };
 }
 
-// Overview KPIs
 app.get('/api/overview', (req, res) => {
   const actionCounts = {
     total: state.actions.length,
@@ -81,13 +83,21 @@ app.get('/api/overview', (req, res) => {
     withdrawn: state.actions.filter((a) => a.status === 'Withdrawn').length,
   };
 
+  const approvedCount = state.decisions.filter((d) => d.status === 'Approved').length;
   const decisionCounts = {
     total: state.decisions.length,
-    approved: state.decisions.filter((d) => d.status === 'Approved').length,
+    approved: approvedCount,
     draft: state.decisions.filter((d) => d.status === 'Draft').length,
     reversals: state.decisions.filter((d) => d.decision_type === 'Reverse' || d.reverses_id).length,
     confidential: state.decisions.filter((d) => d.visibility === 'Confidential').length,
   };
+
+  const naiveBroadcastTotal = approvedCount * state.baseDataset.employees.length;
+  const sentNotifications = state.notifications.length;
+  const noiseReductionPct =
+    naiveBroadcastTotal > 0
+      ? Number((((naiveBroadcastTotal - sentNotifications) / naiveBroadcastTotal) * 100).toFixed(1))
+      : 0;
 
   const recentDecisions = [...state.decisions]
     .reverse()
@@ -96,6 +106,7 @@ app.get('/api/overview', (req, res) => {
       const ev = state.evaluations.get(d.decision_id);
       return {
         ...d,
+        outcome: ev?.outcome || 'PENDING',
         affectedCount: ev ? ev.affectedWorkIds.length : 0,
         recipientCount: ev ? ev.recipientIds.length : 0,
         redactedCount: ev ? ev.redactedRecipientIds.length : 0,
@@ -110,7 +121,9 @@ app.get('/api/overview', (req, res) => {
       rules: state.baseDataset.rules.length,
       decisions: decisionCounts,
       actions: actionCounts,
-      notifications: state.notifications.length,
+      notifications: sentNotifications,
+      naiveBroadcastTotal,
+      noiseReductionPct,
     },
     recentDecisions,
     rules: state.baseDataset.rules,
@@ -138,6 +151,8 @@ app.get('/api/decisions', (req, res) => {
     const ev = state.evaluations.get(d.decision_id);
     return {
       ...d,
+      outcome: ev?.outcome || 'PENDING',
+      lifecycle: ev?.lifecycle || 'IGNORED',
       triggered: ev ? ev.triggered : false,
       affectedCount: ev ? ev.affectedWorkIds.length : 0,
       openAffectedCount: ev ? ev.openAffectedWorkIds.length : 0,
@@ -162,7 +177,6 @@ app.get('/api/decisions/:id', (req, res) => {
   });
 });
 
-// Dry-run preview without mutating state
 app.post('/api/decisions/preview', (req, res) => {
   const payload = req.body;
   const previewDecision = {
@@ -183,22 +197,28 @@ app.post('/api/decisions/preview', (req, res) => {
     workItemsById: state.workItemsById,
     adjacencyMap: state.adjacencyMap,
     decisionsById: state.decisionsById,
+    evaluationsById: state.evaluations,
   });
 
   res.json(summarizeEvaluation(ev));
 });
 
-// Create a new decision (Draft, Approved, or Reverse)
 app.post('/api/decisions', (req, res) => {
   const payload = req.body;
   if (!payload.root_work_id && !payload.reverses_id) {
-    return res.status(400).json({ error: 'root_work_id or reverses_id is required' });
+    return res.status(422).json({ error: 'root_work_id or reverses_id is required' });
+  }
+
+  if (payload.root_work_id && !state.workItemsById.has(payload.root_work_id)) {
+    return res.status(422).json({
+      error: `Unknown root work item "${payload.root_work_id}" — decision rejected.`,
+    });
   }
 
   const nextNum = state.decisions.length + 1;
   const decisionId = payload.decision_id || `B${String(nextNum).padStart(3, '0')}`;
   if (state.decisionsById.has(decisionId)) {
-    return res.status(409).json({ error: `Decision ${decisionId} already exists` });
+    return res.status(422).json({ error: `Duplicate decision_id "${decisionId}".` });
   }
 
   const refDecision = payload.reverses_id ? state.decisionsById.get(payload.reverses_id) : null;
@@ -228,10 +248,16 @@ app.post('/api/decisions', (req, res) => {
     workItemsById: state.workItemsById,
     adjacencyMap: state.adjacencyMap,
     decisionsById: state.decisionsById,
+    evaluationsById: state.evaluations,
   });
 
   let withdrawnCount = 0;
   if (ev.triggered && ev.isReversal && ev.withdrawnDecisionId) {
+    const priorEval = state.evaluations.get(ev.withdrawnDecisionId);
+    if (priorEval) {
+      priorEval.lifecycle = 'REVERSED';
+      priorEval.reversedBy = newDecision.decision_id;
+    }
     for (const act of state.actions) {
       if (act.decision_id === ev.withdrawnDecisionId && act.status !== 'Withdrawn') {
         act.status = 'Withdrawn';
@@ -240,17 +266,30 @@ app.post('/api/decisions', (req, res) => {
         withdrawnCount++;
       }
     }
+    for (const notif of state.notifications) {
+      if (notif.decision_id === ev.withdrawnDecisionId) {
+        notif.withdrawn = true;
+        notif.withdrawn_by = newDecision.decision_id;
+      }
+    }
   }
   ev.withdrawnActionCount = withdrawnCount;
 
   state.evaluations.set(newDecision.decision_id, ev);
   state.actions.push(...ev.actions);
   state.notifications.push(...ev.notifications);
+  state.auditLog.push({
+    ts: newDecision.timestamp,
+    actor: newDecision.decider_id,
+    event: ev.outcome === 'IGNORED_DRAFT' ? 'DRAFT_IGNORED' : ev.isReversal ? 'WITHDRAWN' : 'NOTIFIED',
+    decision_id: newDecision.decision_id,
+    recipient_id: null,
+    detail: ev.reason,
+  });
 
   res.status(201).json(summarizeEvaluation(ev));
 });
 
-// Approve an existing Draft decision
 app.post('/api/decisions/:id/approve', (req, res) => {
   const decision = state.decisionsById.get(req.params.id);
   if (!decision) return res.status(404).json({ error: 'Decision not found' });
@@ -264,10 +303,16 @@ app.post('/api/decisions/:id/approve', (req, res) => {
     workItemsById: state.workItemsById,
     adjacencyMap: state.adjacencyMap,
     decisionsById: state.decisionsById,
+    evaluationsById: state.evaluations,
   });
 
   let withdrawnCount = 0;
   if (ev.triggered && ev.isReversal && ev.withdrawnDecisionId) {
+    const priorEval = state.evaluations.get(ev.withdrawnDecisionId);
+    if (priorEval) {
+      priorEval.lifecycle = 'REVERSED';
+      priorEval.reversedBy = decision.decision_id;
+    }
     for (const act of state.actions) {
       if (act.decision_id === ev.withdrawnDecisionId && act.status !== 'Withdrawn') {
         act.status = 'Withdrawn';
@@ -286,12 +331,15 @@ app.post('/api/decisions/:id/approve', (req, res) => {
   res.json(summarizeEvaluation(ev));
 });
 
-// Reverse an existing Approved decision
 app.post('/api/decisions/:id/reverse', (req, res) => {
   const target = state.decisionsById.get(req.params.id);
   if (!target) return res.status(404).json({ error: 'Decision not found' });
   if (target.status !== 'Approved') {
-    return res.status(400).json({ error: 'Only Approved decisions can be reversed' });
+    return res.status(422).json({ error: 'Only Approved decisions can be reversed' });
+  }
+  const priorEval = state.evaluations.get(target.decision_id);
+  if (priorEval?.reversedBy) {
+    return res.status(422).json({ error: `Decision ${target.decision_id} was already reversed by ${priorEval.reversedBy}` });
   }
 
   const nextNum = state.decisions.length + 1;
@@ -321,9 +369,14 @@ app.post('/api/decisions/:id/reverse', (req, res) => {
     workItemsById: state.workItemsById,
     adjacencyMap: state.adjacencyMap,
     decisionsById: state.decisionsById,
+    evaluationsById: state.evaluations,
   });
 
   let withdrawnCount = 0;
+  if (priorEval) {
+    priorEval.lifecycle = 'REVERSED';
+    priorEval.reversedBy = revId;
+  }
   for (const act of state.actions) {
     if (act.decision_id === target.decision_id && act.status !== 'Withdrawn') {
       act.status = 'Withdrawn';
@@ -332,16 +385,29 @@ app.post('/api/decisions/:id/reverse', (req, res) => {
       withdrawnCount++;
     }
   }
+  for (const notif of state.notifications) {
+    if (notif.decision_id === target.decision_id) {
+      notif.withdrawn = true;
+      notif.withdrawn_by = revId;
+    }
+  }
   ev.withdrawnActionCount = withdrawnCount;
 
   state.evaluations.set(revId, ev);
   state.actions.push(...ev.actions);
   state.notifications.push(...ev.notifications);
+  state.auditLog.push({
+    ts: reversalDecision.timestamp,
+    actor: reversalDecision.decider_id,
+    event: 'WITHDRAWN',
+    decision_id: revId,
+    recipient_id: null,
+    detail: `Reversed ${target.decision_id}; withdrew ${withdrawnCount} actions`,
+  });
 
   res.status(201).json(summarizeEvaluation(ev));
 });
 
-// Actions & Notifications
 app.get('/api/actions', (req, res) => {
   const { owner_id, status, decision_id } = req.query;
   let items = state.actions;
@@ -386,14 +452,41 @@ app.patch('/api/notifications/:id/ack', (req, res) => {
   if (!notif) return res.status(404).json({ error: 'Notification not found' });
   notif.acknowledged = true;
   notif.acknowledged_at = getNowIST();
+  state.auditLog.push({
+    ts: notif.acknowledged_at,
+    actor: notif.recipient_id,
+    event: 'ACKNOWLEDGED',
+    decision_id: notif.decision_id,
+    recipient_id: notif.recipient_id,
+    detail: `Acknowledged ${notif.notification_id}`,
+  });
   res.json(notif);
 });
 
-/**
- * Jury Test Bench:
- * Accepts JSON array or CSV text of unseen decisions, evaluates them sequentially
- * (either isolated from baseline or on top of baseline), and returns exact keys.
- */
+app.get('/api/log', (req, res) => {
+  res.json([...state.auditLog].reverse().slice(0, 200));
+});
+
+app.get('/api/export/results', (req, res) => {
+  const rows = state.decisions.map((d) => {
+    const ev = state.evaluations.get(d.decision_id);
+    return [
+      d.decision_id,
+      ev?.outcome || 'IGNORED_DRAFT',
+      (ev?.affectedWorkIds || []).join(';'),
+      (ev?.recipientIds || []).join(';'),
+      (ev?.redactedRecipientIds || []).join(';'),
+      d.reverses_id || '',
+    ].join(',');
+  });
+  const csv = [
+    'decision_id,outcome,affected_work_ids,recipient_ids,redacted_for,reverses_id',
+    ...rows,
+  ].join('\n');
+  res.setHeader('Content-Type', 'text/csv');
+  res.send(csv);
+});
+
 app.post('/api/jury/evaluate', (req, res) => {
   const { format, payload, includeBaseline = true } = req.body;
   let unseenDecisions = [];
@@ -421,6 +514,7 @@ app.post('/api/jury/evaluate', (req, res) => {
     .filter((ev) => unseenIds.has(ev.decision.decision_id))
     .map((ev) => ({
       decision_id: ev.decision.decision_id,
+      outcome: ev.outcome,
       status: ev.decision.status,
       decision_type: ev.decision.decision_type,
       visibility: ev.decision.visibility,
@@ -433,6 +527,7 @@ app.post('/api/jury/evaluate', (req, res) => {
       open_affected_work_ids: ev.openAffectedWorkIds,
       closed_traversed_work_ids: ev.closedTraversedWorkIds,
       recipient_ids: ev.recipientIds,
+      redacted_for: ev.redactedRecipientIds,
       redacted_recipient_ids: ev.redactedRecipientIds,
       withdrawn_action_count: ev.withdrawnActionCount || 0,
       notifications: ev.notifications.map((n) => ({
@@ -442,6 +537,7 @@ app.post('/api/jury/evaluate', (req, res) => {
         work_ids: n.work_ids,
         title: n.title,
         body: n.body,
+        why_receiving: n.why_receiving,
       })),
     }));
 

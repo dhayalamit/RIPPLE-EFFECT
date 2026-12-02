@@ -82,6 +82,8 @@ export const api = {
     request(`/notifications/${id}/ack`, () => browserApi.ackNotification(id), {
       method: 'PATCH',
     }),
+  getAuditLog: () => request('/log', () => browserApi.getAuditLog()),
+  exportResultsCsv: () => browserApi.exportResultsCsv(),
   evaluateJury: (payload) =>
     request('/jury/evaluate', () => browserApi.evaluateJury(payload), {
       method: 'POST',
